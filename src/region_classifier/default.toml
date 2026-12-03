@@ -1,0 +1,100 @@
+# Region classifier scenario configuration.
+# Units: metres, seconds. Copy this file, edit it, and run:
+#   region-sim --config my_scenario.toml
+# Print this file at any time with:  region-sim --print-default-config
+
+[simulation]
+seed = 7                 # change for a different (reproducible) run
+duration = 0             # simulated seconds to run; 0 = until you stop it
+time_scale = 1.0         # 1.0 = real time, 3.0 = three times faster
+initial_region = "Outside"  # where the sensor is known to be at start-up
+score_margin = 2.0       # samples within this distance of a boundary are scored separately
+trail_seconds = 60       # length of the trail drawn in the GUI
+
+# ---------------------------------------------------------------------------
+# Regions: any number of named, disjoint regions. Supported shapes:
+#   circle           center = [x, y], radius
+#   rectangle        center, width, height, rotation_deg (optional)
+#   regular_polygon  center, radius, sides, rotation_deg (optional)
+#   polygon          vertices = [[x, y], ...]  (simple, convex or concave)
+# ---------------------------------------------------------------------------
+
+[regions.A]
+shape = "circle"
+center = [-40.0, 0.0]
+radius = 20.0
+
+[regions.B]                # L-shaped (concave) site
+shape = "polygon"
+vertices = [[25, -25], [65, -25], [65, -5], [45, -5], [45, 25], [25, 25]]
+
+# ---------------------------------------------------------------------------
+# Path: the nominal route (closed loop). The sensor drifts around it.
+#   type = "waypoints": centripetal Catmull-Rom spline through the points
+#   type = "lissajous": center, amp_x, amp_y, freq_x, freq_y, phase_deg
+# ---------------------------------------------------------------------------
+
+[path]
+type = "waypoints"
+start_offset = 0.0
+waypoints = [
+  [-85, -35],  # start, outside
+  [-40, -5],   # through A
+  [-5, 8],     # gap between A and B
+  [35, 6],     # into B's vertical arm
+  [36, -14],   # down the arm
+  [55, -15],   # east through B's horizontal arm
+  [85, -15],   # out of B
+  [88, 30],
+  [53, 12],    # skims B's inner corner without entering
+  [20, 42],
+  [-40, 27],   # passes close above A
+  [-68, 6],    # skims A's western edge
+  [-95, -12],
+]
+
+# ---------------------------------------------------------------------------
+# Motion: average speed with realistic variation (not constant).
+# ---------------------------------------------------------------------------
+
+[motion]
+mean_speed = 6.0          # m/s long-run cruise average
+speed_std = 2.0           # m/s cruise-speed wander
+speed_tau = 8.0           # s correlation time of the wander
+max_speed = 14.0          # m/s
+max_accel = 2.5           # m/s^2
+max_decel = 4.0           # m/s^2
+max_lateral_accel = 2.5   # m/s^2, slows down for tight curves
+stops_per_minute = 0.6    # random full stops (lights, queues)
+stop_duration = [2.0, 8.0]
+lateral_wander_std = 1.5  # m sideways drift from the nominal path
+lateral_wander_tau = 6.0
+
+# ---------------------------------------------------------------------------
+# Sensor: GPS fix rate and error model.
+# ---------------------------------------------------------------------------
+
+[sensor]
+rate_hz = 10.0
+rate_jitter = 0.1         # +/- 10 % jitter on the sample period
+noise_std = 0.4           # m white noise per axis
+bias_std = 0.8            # m slowly drifting bias per axis
+bias_tau = 20.0           # s
+dropout_prob = 0.02       # missing fixes
+outlier_prob = 0.003      # multipath jumps
+outlier_scale = 25.0      # m
+
+# ---------------------------------------------------------------------------
+# Classifier tuning. Every key is optional; omitted keys are derived from the
+# sensor and motion sections (noise_std, max_speed, max_normal_accel).
+# ---------------------------------------------------------------------------
+
+[classifier]
+# noise_std = 0.5         # m, sample-to-sample std-dev of distance readings
+# max_normal_accel = 6.0  # m/s^2, how hard the sensor can turn/brake/accelerate
+# max_speed = 14.0        # m/s
+# hysteresis = 1.0        # m past the boundary before the label flips (2 x noise_std)
+gate_sigma = 6.0          # outlier gate, in innovation std-devs
+reset_after_misses = 5    # consecutive outliers before re-initialising
+max_hypotheses = 8        # sign/manoeuvre hypotheses tracked per region
+kink_prob = 0.02          # prior chance per fix of crossing a ridge of the distance field

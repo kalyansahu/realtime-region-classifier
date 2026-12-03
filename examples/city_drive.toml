@@ -1,0 +1,42 @@
+# Car on city streets: a large irregular campus (A) and a round parking lot (B).
+# Faster, with frequent stops at lights, and a noisier 5 Hz receiver.
+# Run:  region-sim --config examples/city_drive.toml --time-scale 3
+
+[simulation]
+seed = 3
+initial_region = "Outside"
+trail_seconds = 90
+
+[regions.A]
+shape = "polygon"
+vertices = [[-260, -80], [-120, -110], [-60, -20], [-110, 90], [-230, 70]]
+
+[regions.B]
+shape = "circle"
+center = [150.0, 20.0]
+radius = 55.0
+
+[path]
+type = "waypoints"
+waypoints = [
+  [-320, -150], [-180, -20], [-20, 0], [140, 30], [260, 100],
+  [240, -120], [60, -140], [-60, -170],
+]
+
+[motion]
+mean_speed = 11.0
+speed_std = 3.0
+max_speed = 17.0
+max_accel = 2.5
+max_decel = 5.0
+max_lateral_accel = 3.0
+stops_per_minute = 1.2
+stop_duration = [5.0, 25.0]
+lateral_wander_std = 2.0
+
+[sensor]
+rate_hz = 5.0
+noise_std = 0.6
+bias_std = 1.5
+dropout_prob = 0.05
+outlier_prob = 0.005

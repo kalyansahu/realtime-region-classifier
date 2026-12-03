@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "region-classifier"
+version = "1.0.0"
+description = "Real-time 2D region classification (In A / In B / Outside) from unsigned distance-to-boundary readings"
+readme = "README.md"
+license = "LicenseRef-KALYAN"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Region Classifier contributors" }]
+keywords = ["geofencing", "gps", "kalman-filter", "simulation", "classification"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+]
+# The classifier and simulation core are pure Python with no dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["matplotlib>=3.7", "pillow>=10"]
+dev = [
+  "matplotlib>=3.7",
+  "pillow>=10",
+  "pytest>=8",
+  "pytest-cov>=5",
+  "ruff>=0.6",
+  "mypy>=1.10",
+]
+
+[project.scripts]
+region-sim = "region_classifier.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/region_classifier"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "C4", "PT", "PL"]
+ignore = [
+  "PLR0913",  # many-argument constructors are fine for config-driven classes
+  "PLR0915",
+  "PLR2004",  # magic numbers are physical constants here
+  "PLR0912",
+  "PLC0415",  # optional matplotlib import is intentionally lazy
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004", "PLC0415"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["matplotlib.*", "numpy.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["region_classifier"]
+omit = ["*/views/plot.py", "*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

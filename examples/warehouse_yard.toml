@@ -1,0 +1,47 @@
+# Delivery robot in a warehouse yard: a rotated loading dock (A) and a hexagonal
+# charging pad (B), visited along a figure-eight (Lissajous) route.
+# Run:  region-sim --config examples/warehouse_yard.toml
+
+[simulation]
+seed = 21
+initial_region = "Outside"
+
+[regions.A]
+shape = "rectangle"
+center = [-45.0, 26.0]
+width = 30.0
+height = 18.0
+rotation_deg = 25.0
+
+[regions.B]
+shape = "regular_polygon"
+center = [45.0, -26.0]
+radius = 16.0
+sides = 6
+rotation_deg = 0.0
+
+[path]
+type = "lissajous"
+center = [0.0, 0.0]
+amp_x = 70.0
+amp_y = 30.0
+freq_x = 1
+freq_y = 2
+phase_deg = 90.0
+start_offset = 0.0
+
+[motion]
+mean_speed = 2.0          # slow robot
+speed_std = 0.5
+max_speed = 4.0
+max_accel = 1.0
+max_decel = 2.0
+max_lateral_accel = 1.0
+stops_per_minute = 1.0
+stop_duration = [3.0, 10.0]
+lateral_wander_std = 0.8
+
+[sensor]
+rate_hz = 5.0
+noise_std = 0.3
+bias_std = 0.5
